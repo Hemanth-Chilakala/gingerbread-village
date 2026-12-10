@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#112b39">
+    <meta name="description" content="Wander through Guildmas Town Square, an interactive gingerbread village full of little winter stories.">
+    <title>Guildmas Town Square · A little holiday world</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body data-theme="night" data-motion="running">
+    <a class="skip-link" href="#town-square">Skip to the village</a>
+    <canvas id="snowfall" aria-hidden="true"></canvas>
+
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="Guildmas Town Square, back to top">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span class="brand-copy"><strong>Guildmas</strong><small>TOWN SQUARE</small></span>
+        </a>
+        <span class="header-note"><span class="header-note-star" aria-hidden="true">✦</span> A little world, made with wonder</span>
+        <a class="header-link" href="#about">THE STORY <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <main id="top">
+        <section class="intro" aria-labelledby="page-title">
+          <div class="intro-eyebrow"><span aria-hidden="true">✶</span> A GUILDMAS SPECIAL <span aria-hidden="true">✶</span></div>
+          <h1 id="page-title">Welcome to <em>Town Square.</em></h1>
+          <p>Where the windows glow, the cocoa never runs out, and every little doorway has a story. Come in from the cold.</p>
+          <div class="intro-flourish" aria-hidden="true"><span></span> ✦ <span></span></div>
+        </section>
+
+        <section class="village-section" id="town-square" aria-labelledby="village-heading">
+          <div class="village-topline">
+            <div class="village-heading">
+              <span class="section-kicker">THE LITTLE WORLD BELOW</span>
+              <h2 id="village-heading">Explore the village <span aria-hidden="true">↘</span></h2>
+            </div>
+            <div class="village-controls" aria-label="Village settings">
+              <button class="control-button" id="snow-toggle" type="button" aria-label="Snow: on" aria-pressed="true" title="Change snowfall">
+                <span class="control-icon" aria-hidden="true">❄</span><span class="control-label">Snow</span>
+              </button>
+              <button class="control-button" id="theme-toggle" type="button" aria-label="Switch to daytime" aria-pressed="false" title="Change time of day">
+                <span class="control-icon" aria-hidden="true">☾</span><span class="control-label">Night</span>
+              </button>
+              <button class="control-button" id="sound-toggle" type="button" aria-label="Turn on sound" aria-pressed="false" title="Toggle sound">
+                <span class="control-icon" aria-hidden="true">♫</span><span class="control-label">Sound off</span>
+              </button>
+              <button class="control-button" id="motion-toggle" type="button" aria-label="Pause train" aria-pressed="false" title="Pause or resume train">
+                <span class="control-icon" aria-hidden="true">Ⅱ</span><span class="control-label">Pause train</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="scene-shell">
+            <svg id="village-scene" class="village-scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Interactive gingerbread village. Explore the bakery, cocoa stand, clocktower, cottage, and station by selecting a building.">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#102a3e"/>
+                  <stop offset=".55" stop-color="#204657"/>
+                  <stop offset="1" stop-color="#567978"/>
+                </linearGradient>
+                <linearGradient id="horizon" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#e7d7be"/>
+                  <stop offset="1" stop-color="#c8ded8"/>
+                </linearGradient>
+                <linearGradient id="snowfield" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f8eee0"/>
+                  <stop offset=".8" stop-color="#d8e9e3"/>
+                  <stop offset="1" stop-color="#b5d3cc"/>
+                </linearGradient>
+                <linearGradient id="ginger" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#b66e42"/>
+                  <stop offset=".6" stop-color="#935438"/>
+                  <stop offset="1" stop-color="#774631"/>
+                </linearGradient>
+                <linearGradient id="warm-window" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff0a8"/>
+                  <stop offset="1" stop-color="#ed9c56"/>
+                </linearGradient>
+                <linearGradient id="roof-icing" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fffbeb"/>
+                  <stop offset="1" stop-color="#dbe9df"/>
+                </linearGradient>
+                <radialGradient id="moon-glow">
+                  <stop offset="0" stop-color="#fff9d7" stop-opacity=".52"/>
+                  <stop offset="1" stop-color="#fff9d7" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="lamp-glow">
+                  <stop offset="0" stop-color="#ffd783" stop-opacity=".65"/>
+                  <stop offset="1" stop-color="#ffd783" stop-opacity="0"/>
+                </radialGradient>
+                <pattern id="candy-stripe" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                  <rect width="20" height="20" fill="#fff8e8"/>
+                  <rect width="8" height="20" fill="#c94e50"/>
+                </pattern>
+                <pattern id="brick" width="36" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M0 0H36M0 12H36M18 0V12M0 12V24M36 12V24" fill="none" stroke="#e8ae82" stroke-opacity=".22" stroke-width="2"/>
+                </pattern>
+                <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="7"/>
+                </filter>
+                <filter id="shadow" x="-30%" y="-40%" width="160%" height="190%">
+                  <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#273f42" flood-opacity=".28"/>
+                </filter>
+                <g id="fir-tree">
+                  <path d="M0 3V91" stroke="#6b4a37" stroke-width="9" stroke-linecap="round"/>
+                  <path d="M0 0-32 44h14l-25 31h86L18 44h14Z" fill="#1d5b53" stroke="#154943" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M0 0-32 44h14l-25 31q24-10 42-7 20-2 44 7L18 44h14Z" fill="#287164" opacity=".65"/>
+                  <path d="M0 0q-4 12-13 18l-9 13q12-5 22 1 11-6 22-1L12 17Z M-30 50q13-6 30 1 17-7 30-1l8 15q-20-7-38 1-22-8-38-1Z" fill="#eef4e7"/>
+                  <circle cx="-14" cy="42" r="3" fill="#f8c982"/><circle cx="21" cy="55" r="3" fill="#e75c5a"/><circle cx="-5" cy="61" r="3" fill="#f8c982"/>
+                </g>
+                <g id="lantern">
+                  <path d="M0 0V-85" stroke="#3b524d" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M-12-86H12L9-112H-9Z" fill="#f1b25c" stroke="#34504b" stroke-width="4"/>
+                  <path d="M-8-110H8" stroke="#fdf5d5" stroke-width="3"/>
+                  <path d="M-17-113H17L10-122H-10Z" fill="#34504b"/>
+                  <path d="M0-122v-7" stroke="#34504b" stroke-width="3"/>
+                  <circle cy="-98" r="33" fill="url(#lamp-glow)"/>
+                  <path d="M-8-85V-110M8-85V-110" stroke="#714e38" stroke-width="2"/>
+                </g>
+                <g id="snowcap">
+                  <path d="M-39 0q8-9 17-5 8-10 20-5 11-7 22 3 11-3 19 7" fill="#f9f7e9"/>
+                </g>
+              </defs>
+
+              <g aria-hidden="true">
+                <rect width="1440" height="800" fill="url(#sky)"/>
+                <path d="M0 244Q170 160 346 240T708 230q123-60 249-10t224 11q113-51 259-22V0H0Z" fill="#7fb3a0" opacity=".08"/>
+                <path d="M0 321Q210 268 398 312t389-42q174-56 328 13t325-10" fill="none" stroke="#bdddc4" stroke-opacity=".12" stroke-width="55"/>
+                <circle cx="1172" cy="124" r="103" fill="url(#moon-glow)"/>
+                <circle cx="1172" cy="124" r="45" fill="#fff1cb"/>
+                <circle cx="1186" cy="112" r="46" fill="#d5e6d4" opacity=".23"/>
+                <g fill="#ffedc6">
+                  <circle cx="83" cy="76" r="2"/><circle cx="166" cy="135" r="2"/><circle cx="242" cy="66" r="1.5"/><circle cx="321" cy="155" r="2"/><circle cx="423" cy="90" r="1.5"/><circle cx="509" cy="47" r="2"/><circle cx="594" cy="142" r="1.5"/><circle cx="673" cy="62" r="2"/><circle cx="773" cy="132" r="2"/><circle cx="852" cy="73" r="1.5"/><circle cx="940" cy="150" r="2"/><circle cx="1022" cy="61" r="1.5"/><circle cx="1300" cy="54" r="2"/><circle cx="1377" cy="163" r="1.5"/><circle cx="1281" cy="225" r="1.5"/><circle cx="78" cy="226" r="1.5"/>
+                </g>
+                <g fill="none" stroke="#fff1ca" stroke-width="2" opacity=".85">
+                  <path d="M111 179v16m-8-8h16M727 41v18m-9-9h18M991 211v13m-7-7h14M1332 114v17m-8-9h16"/>
+                </g>
+                <path d="M0 409 122 307l66 54 125-105 154 125 82-61 115 72 129-120 123 109 139-96 119 116 133-69 133 83V800H0Z" fill="#5b8180" opacity=".68"/>
+                <path d="m125 309 31 25 32 27-32-15-31 7-28-25Zm188-51 37 30 31 29-42-14-26 12-37-13Zm480 16 38 33 34 31-43-14-29 15-42-19Zm262 10 39 31 36 33-43-18-32 13-44-21Z" fill="#d8e8dd" opacity=".76"/>
+                <path d="M0 420q183-57 340-5t344-21q202-62 395 12 174 67 361 1v393H0Z" fill="url(#horizon)"/>
+                <path d="M0 496q187-48 388-19 191 26 364-18 189-39 346 12 164 42 342 4v325H0Z" fill="#e5e8d9"/>
+                <g opacity=".6">
+                  <use href="#fir-tree" transform="translate(57 439) scale(.9)"/><use href="#fir-tree" transform="translate(119 465) scale(.65)"/><use href="#fir-tree" transform="translate(204 448) scale(.75)"/>
+                  <use href="#fir-tree" transform="translate(465 460) scale(.55)"/><use href="#fir-tree" transform="translate(555 433) scale(.85)"/>
+                  <use href="#fir-tree" transform="translate(891 443) scale(.8)"/><use href="#fir-tree" transform="translate(1068 458) scale(.65)"/>
+                  <use href="#fir-tree" transform="translate(1303 440) scale(.75)"/><use href="#fir-tree" transform="translate(1393 468) scale(.9)"/>
+                </g>
+                <path d="M0 525q164-34 286-12 135 33 278 11 138-31 261-1 178 27 309-10 153-20 306 11v276H0Z" fill="url(#snowfield)"/>
+                <path d="M0 597q164-28 331-9 135 17 294-14 152-25 327 9 201 35 488-10" fill="none" stroke="#fffaf0" stroke-width="16" opacity=".7"/>
+                <path d="M662 800q104-59 69-128-25-50 21-89 30-28 15-80" fill="none" stroke="#b6cfc7" stroke-width="95" opacity=".55"/>
+                <path d="M662 800q104-59 69-128-25-50 21-89 30-28 15-80" fill="none" stroke="#fff9e9" stroke-width="79"/>
+                <path d="M662 800q104-59 69-128-25-50 21-89 30-28 15-80" fill="none" stroke="#d6e4dd" stroke-width="4" stroke-dasharray="3 30" opacity=".8"/>
+                <path d="M0 729q298-24 493 4 207 24 404-8 228-32 543 3" fill="none" stroke="#8a9f96" stroke-width="5"/>
+                <path d="M0 744q298-24 493 4 207 24 404-8 228-32 543 3" fill="none" stroke="#8a9f96" stroke-width="5"/>
+                <path d="M0 733q298-24 493 4 207 24 404-8 228-32 543 3" fill="none" stroke="#fff8e8" stroke-width="3" stroke-dasharray="16 20" opacity=".8"/>
+                <g fill="#fffaf0" opacity=".9">
+                  <ellipse cx="120" cy="584" rx="84" ry="11"/><ellipse cx="346" cy="663" rx="60" ry="8"/><ellipse cx="1025" cy="638" rx="80" ry="10"/><ellipse cx="1304" cy="585" rx="85" ry="13"/>
+                </g>
+              </g>
+
+              <!-- The peppermint bakery -->
+              <g class="building building--bakery" data-building="bakery" role="button" tabindex="0" aria-label="Explore the Peppermint Bakery" transform="translate(158 371)">
+                <g aria-hidden="true" filter="url(#shadow)">
+                  <path d="M0 139 102 24l105 115v203H0Z" fill="url(#ginger)" stroke="#683e30" stroke-width="5"/>
+                  <path d="M0 139 102 24l105 115v203H0Z" fill="url(#brick)"/>
+                  <path d="M-18 145 102 3l123 142-20 10L102 39 0 156Z" fill="#8b4c38" stroke="#f2d0aa" stroke-width="5" stroke-linejoin="round"/>
+                  <path d="M-19 139Q-8 132 0 140q14-7 22 4 13-7 21 2 10-5 18 1 12-5 22 1l19-109 20 27q9-5 18 5 10-3 18 7 11-2 19 9 10-2 20 13l22 40q-14-5-24 6-14-6-23 2-13-5-22 3-15-4-24 4-13-5-25 4L102 35 0 157Z" fill="url(#roof-icing)" stroke="#fffaf0" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="m-6 166 108-122 108 122" fill="none" stroke="#fff8e8" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 13"/>
+                  <path d="M16 174h175v160H16Z" fill="none" stroke="#f0c99e" stroke-width="3" stroke-dasharray="3 10"/>
+                  <path d="M23 148v-19m157 19v-19" stroke="#9e3d3d" stroke-width="6"/>
+                  <path d="M33 171h145v41H33Z" rx="8" fill="#f4ddc1" stroke="#b54747" stroke-width="5"/>
+                  <text x="105" y="198" text-anchor="middle" fill="#833c3b" font-family="Georgia,serif" font-weight="bold" font-size="21" letter-spacing="1">BAKERY</text>
+                  <path d="M52 247q0-22 21-22t21 22v57H52Zm62 0q0-22 21-22t21 22v57h-42Z" fill="url(#warm-window)" stroke="#f8e5bf" stroke-width="8"/>
+                  <path d="M73 225v79m62-79v79M51 266h44m19 0h44" stroke="#93533c" stroke-width="5"/>
+                  <path d="M84 342v-37q0-24 22-24t22 24v37" fill="#5e3e35" stroke="#f3d3ad" stroke-width="6"/>
+                  <circle cx="118" cy="319" r="3" fill="#e7ae6b"/>
+                  <path d="M-4 343q100-17 213 0" fill="none" stroke="#fff8ed" stroke-width="17" stroke-linecap="round"/>
+                  <path d="M-12 347h230" stroke="#d8ebe1" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M18 121q36-4 84-85 39 77 86 85" fill="none" stroke="#e65254" stroke-width="8" stroke-dasharray="12 13" opacity=".8"/>
+                  <circle cx="102" cy="90" r="15" fill="#e6c47b" stroke="#fffbeb" stroke-width="7"/>
+                  <path d="M102 75v30M87 90h30" stroke="#fff8ec" stroke-width="3"/>
+                  <path d="M28 316h21m110 0h20" stroke="#f5cd8e" stroke-width="4" stroke-linecap="round"/>
+                  <g transform="translate(-9 279)">
+                    <path d="M0 58V8a28 28 0 0 1 55 0" fill="none" stroke="#fff8ec" stroke-width="12"/>
+                    <path d="M0 58V8a28 28 0 0 1 55 0" fill="none" stroke="#cf5550" stroke-width="7" stroke-dasharray="16 13"/>
+                  </g>
+                </g>
+              </g>
+
+              <!-- The little cocoa stand -->
+              <g class="building building--cocoa" data-building="cocoa" role="button" tabindex="0" aria-label="Explore the Cocoa Stand" transform="translate(454 473)">
+                <g aria-hidden="true" filter="url(#shadow)">
+                  <path d="M3 83h185v151H3Z" fill="#af6946" stroke="#714a37" stroke-width="5"/>
+                  <path d="M3 83h185v151H3Z" fill="url(#brick)"/>
+                  <path d="M-18 83 36 18h120l52 65Z" fill="#934e3c" stroke="#f6d5a6" stroke-width="5" stroke-linejoin="round"/>
+                  <path d="M-19 82 34 8q23 9 42 0 19 7 40 0 17 6 40 0l54 74q-13 8-26 0-11 11-22 2-14 9-25 0-12 8-24 0-12 9-25 0-10 8-24 0-11 9-24 0-12 7-25-2-11 7-24 0Z" fill="#fff6e8" stroke="#fffdf2" stroke-width="4"/>
+                  <path d="M14 85v58m31-58v58m32-58v58m31-58v58m31-58v58m32-58v58" stroke="#bf4c4b" stroke-width="17"/>
+                  <path d="M-8 84h205v60H-8Z" fill="none" stroke="#fff4dd" stroke-width="6"/>
+                  <path d="M20 148h152v46H20Z" fill="#65413a" stroke="#e6b783" stroke-width="5"/>
+                  <path d="M1 198h190v37H1Z" fill="#e5b98c" stroke="#794c37" stroke-width="5"/>
+                  <path d="M12 209h165" stroke="#fff1d5" stroke-width="3"/>
+                  <path d="M48 41h96" stroke="#d49d73" stroke-width="34" stroke-linecap="round"/>
+                  <text x="96" y="48" text-anchor="middle" fill="#fff8e7" font-family="Georgia,serif" font-size="17" font-weight="bold" letter-spacing="1">COCOA</text>
+                  <path d="M61 158h33v25H61Z" fill="#f6efe1" stroke="#9f5b43" stroke-width="3"/>
+                  <path d="M94 164q15-4 15 6t-15 7" fill="none" stroke="#f6efe1" stroke-width="5"/>
+                  <path d="M71 154q-6-7 0-14m12 14q-6-7 0-14" fill="none" stroke="#f6ead2" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="132" cy="171" r="12" fill="#f5d59b"/><circle cx="131" cy="172" r="5" fill="#b76952"/>
+                  <path d="M-11 237q96 16 213 0" fill="none" stroke="#faf8e8" stroke-width="12" stroke-linecap="round"/>
+                  <path d="M187 203q19-23 38-8l-9 39h-29Z" fill="#4e7664" stroke="#f0e6cb" stroke-width="4"/>
+                  <path d="M189 203q10 11 30 0" fill="none" stroke="#fff8e9" stroke-width="6"/>
+                </g>
+              </g>
+
+              <!-- The clocktower, the village's centerpiece -->
+              <g class="building building--clocktower" data-building="clocktower" role="button" tabindex="0" aria-label="Explore the Candy Cane Clocktower" transform="translate(666 212)">
+                <g aria-hidden="true" filter="url(#shadow)">
+                  <path d="M37 174h155v332H37Z" fill="url(#ginger)" stroke="#6e4434" stroke-width="6"/>
+                  <path d="M37 174h155v332H37Z" fill="url(#brick)"/>
+                  <path d="M26 163h177v34H26Z" fill="#f9eed7" stroke="#99523a" stroke-width="5"/>
+                  <path d="M42 168V82h146v86Z" fill="#aa6443" stroke="#6e4434" stroke-width="5"/>
+                  <path d="M42 168V82h146v86Z" fill="url(#brick)"/>
+                  <path d="M19 84 115-13l99 97Z" fill="#8e493b" stroke="#f9e0bd" stroke-width="6" stroke-linejoin="round"/>
+                  <path d="M16 80 115-21l99 101q-17-6-27 6-16-6-27 5-16-6-27 3-17-7-35 3-14-11-31-6-16-11-30-5-9-10-21-6Z" fill="url(#roof-icing)" stroke="#fffdf0" stroke-width="5"/>
+                  <path d="M109-18 116-50l9 34" fill="#e9b56e" stroke="#f9ebd4" stroke-width="4"/>
+                  <circle cx="116" cy="-55" r="9" fill="#e8bd77"/>
+                  <path d="M116-70v-18M106-79h20" stroke="#f7e2aa" stroke-width="3"/>
+                  <path d="M38 197v307M191 197v307" stroke="url(#candy-stripe)" stroke-width="19"/>
+                  <path d="M39 201v303m153-303v303" stroke="#f9e8cd" stroke-width="4"/>
+                  <circle cx="115" cy="126" r="54" fill="#f8e9d0" stroke="#c85950" stroke-width="9"/>
+                  <circle cx="115" cy="126" r="44" fill="#f9f1dc" stroke="#e4bd8f" stroke-width="2"/>
+                  <g stroke="#9a5744" stroke-width="3">
+                    <path d="M115 85v8m0 67v8M74 126h8m67 0h8M86 97l6 6m46 46 6 6m0-58-6 6m-46 46-6 6"/>
+                  </g>
+                  <path d="M115 126v-25m0 25 20 12" stroke="#65483f" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="115" cy="126" r="5" fill="#c85950"/>
+                  <path d="M70 239q0-31 45-31t45 31v80H70Z" fill="url(#warm-window)" stroke="#f7e3bf" stroke-width="8"/>
+                  <path d="M115 210v111M70 267h90" stroke="#8c523d" stroke-width="7"/>
+                  <path d="M81 382q0-30 34-30t34 30v122H81Z" fill="#583f38" stroke="#f2d1a8" stroke-width="9"/>
+                  <path d="M115 354v151" stroke="#b0744e" stroke-width="3"/>
+                  <circle cx="124" cy="430" r="4" fill="#edc88b"/>
+                  <path d="M27 505q87-16 176 0" fill="none" stroke="#fff8eb" stroke-width="18" stroke-linecap="round"/>
+                  <path d="M31 342h168M31 335h168" stroke="#f6e1c3" stroke-width="7"/>
+                  <path d="M56 201h118" stroke="#c34e4d" stroke-width="5" stroke-dasharray="9 11"/>
+                  <path d="M20 198q44-13 95 8 53-20 100-8" fill="none" stroke="#45705d" stroke-width="9"/>
+                  <circle cx="78" cy="202" r="6" fill="#d9524f"/><circle cx="116" cy="207" r="6" fill="#e7c17e"/><circle cx="153" cy="202" r="6" fill="#d9524f"/>
+                  <path d="M16 83q20-5 35 9m126 0q17-14 38-9" fill="none" stroke="#f8f6e8" stroke-width="8" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <!-- A lived-in gingerbread cottage -->
+              <g class="building building--cottage" data-building="cottage" role="button" tabindex="0" aria-label="Explore the Gingerbread Cottage" transform="translate(950 407)">
+                <g aria-hidden="true" filter="url(#shadow)">
+                  <path d="M0 115 107 9l108 106v225H0Z" fill="url(#ginger)" stroke="#6d4433" stroke-width="6"/>
+                  <path d="M0 115 107 9l108 106v225H0Z" fill="url(#brick)"/>
+                  <path d="M-17 119 107-11l125 130-21 12L107 28 4 132Z" fill="#7e4739" stroke="#e9b98a" stroke-width="6" stroke-linejoin="round"/>
+                  <path d="M-19 117 107-18l126 135q-17-5-25 6-12-5-21 4-12-6-22 5-12-7-24 4-13-6-34 10L107 22 5 138q-10-10-24-21Z" fill="url(#roof-icing)" stroke="#fffdf0" stroke-width="5"/>
+                  <path d="M22 132 107 40l86 92" fill="none" stroke="#fff8e9" stroke-width="7" stroke-dasharray="3 12" stroke-linecap="round"/>
+                  <path d="M170 9v-64h30V34" fill="#a6674a" stroke="#714737" stroke-width="5"/>
+                  <path d="M166-55h38v13h-38Z" fill="#f6efe0"/>
+                  <path d="M176-68q-14-15-4-28m15 30q9-13 3-28" fill="none" stroke="#f6e8d7" stroke-width="5" opacity=".65" stroke-linecap="round"/>
+                  <path d="M15 176h68v82H15Zm116 0h68v82h-68Z" fill="url(#warm-window)" stroke="#f2d9ae" stroke-width="8"/>
+                  <path d="M49 176v82m116-82v82M15 218h68m48 0h68" stroke="#80503c" stroke-width="6"/>
+                  <path d="M11 269h77m39 0h78" stroke="#f7e5c6" stroke-width="8" stroke-linecap="round"/>
+                  <path d="M78 340v-51q0-30 29-30t29 30v51" fill="#63413a" stroke="#f3d2af" stroke-width="7"/>
+                  <path d="M107 260v79" stroke="#b6764e" stroke-width="3"/>
+                  <circle cx="120" cy="309" r="3" fill="#f0ce8e"/>
+                  <path d="M-10 338q117-14 234 0" fill="none" stroke="#fff9ee" stroke-width="17" stroke-linecap="round"/>
+                  <path d="M21 291q26 9 61-2m52-1q27 10 64 2" fill="none" stroke="#47735f" stroke-width="9"/>
+                  <circle cx="40" cy="291" r="4" fill="#d4544c"/><circle cx="70" cy="291" r="4" fill="#d4544c"/><circle cx="153" cy="291" r="4" fill="#e5ba71"/>
+                  <circle cx="107" cy="103" r="16" fill="#f6d59d" stroke="#fff7e5" stroke-width="6"/>
+                  <path d="M107 88v30M92 103h30" stroke="#fff7e5" stroke-width="4"/>
+                  <path d="M6 155q38 15 81 0m39 0q36 15 79 0" fill="none" stroke="#f6e2bd" stroke-width="4" stroke-dasharray="4 9"/>
+                </g>
+              </g>
+
+              <!-- The station at the edge of town -->
+              <g class="building building--station" data-building="station" role="button" tabindex="0" aria-label="Explore the Droid Express Station" transform="translate(1202 461)">
+                <g aria-hidden="true" filter="url(#shadow)">
+                  <path d="M0 83 87 10l89 73v188H0Z" fill="url(#ginger)" stroke="#704535" stroke-width="5"/>
+                  <path d="M0 83 87 10l89 73v188H0Z" fill="url(#brick)"/>
+                  <path d="M-18 88 87-7 192 88l-20 10L87 28 4 98Z" fill="#7c473b" stroke="#edc59a" stroke-width="5" stroke-linejoin="round"/>
+                  <path d="M-17 86 87-12 193 86q-14-4-24 6-12-5-20 4-14-5-22 4-17-6-40 5L87 22 5 103q-11-10-22-17Z" fill="url(#roof-icing)" stroke="#fffdf0" stroke-width="5"/>
+                  <path d="M26 98h125v45H26Z" fill="#f5e1bf" stroke="#80503b" stroke-width="5"/>
+                  <text x="89" y="124" text-anchor="middle" fill="#844740" font-family="Georgia,serif" font-size="15" font-weight="bold" letter-spacing="1">STATION</text>
+                  <path d="M22 162h45v57H22Zm89 0h45v57h-45Z" fill="url(#warm-window)" stroke="#f1dfbf" stroke-width="6"/>
+                  <path d="M45 162v57m89-57v57" stroke="#83513e" stroke-width="4"/>
+                  <path d="M72 271v-83q0-25 18-25t18 25v83" fill="#5b3e36" stroke="#f1d6b0" stroke-width="6"/>
+                  <path d="M-17 271h209" stroke="#e7c99d" stroke-width="17" stroke-linecap="round"/>
+                  <path d="M-22 278h221" stroke="#fff8ed" stroke-width="11" stroke-linecap="round"/>
+                  <path d="M175 210h31v10h-31Z" fill="#614737"/>
+                  <path d="M190 215v61" stroke="#614737" stroke-width="5"/>
+                  <path d="M175 228h34v17h-34Z" fill="#e8c987" stroke="#614737" stroke-width="3"/>
+                  <circle cx="189" cy="204" r="7" fill="#f0d19a"/>
+                  <path d="M40 145h98" stroke="#50735d" stroke-width="8"/>
+                  <circle cx="54" cy="145" r="5" fill="#d45751"/><circle cx="120" cy="145" r="5" fill="#e3c176"/>
+                </g>
+              </g>
+
+              <g aria-hidden="true" class="village-details">
+                <use href="#fir-tree" transform="translate(60 673) scale(1.35)"/>
+                <use href="#fir-tree" transform="translate(119 690) scale(.9)"/>
+                <use href="#fir-tree" transform="translate(389 645) scale(.69)"/>
+                <use href="#fir-tree" transform="translate(887 656) scale(.89)"/>
+                <use href="#fir-tree" transform="translate(1174 659) scale(.7)"/>
+                <use href="#fir-tree" transform="translate(1383 678) scale(1.32)"/>
+                <use href="#fir-tree" transform="translate(1331 682) scale(.84)"/>
+                <use href="#lantern" transform="translate(432 703)"/>
+                <use href="#lantern" transform="translate(921 692)"/>
+                <use href="#lantern" transform="translate(1177 698) scale(.8)"/>
+                <g transform="translate(606 628)">
+                  <path d="M-9 15v37" stroke="#704d3b" stroke-width="4"/>
+                  <path d="M-9 24q-13-22-28-17 5 14 22 22m7-8Q5 1 25 11q-12 18-31 17" fill="#3c735d" stroke="#2d6453" stroke-width="3"/>
+                  <circle cx="-11" cy="16" r="6" fill="#d95a52"/><circle cx="-3" cy="26" r="5" fill="#e0a74e"/><circle cx="-21" cy="26" r="4" fill="#d95a52"/>
+                </g>
+                <path d="M31 689q14-11 31 0m281-3q20-9 40 0m582-15q22-10 46 0m262 16q16-11 33 0" fill="none" stroke="#f9fbeb" stroke-width="7" stroke-linecap="round"/>
+                <g fill="#d75850">
+                  <circle cx="72" cy="723" r="5"/><circle cx="87" cy="729" r="4"/><circle cx="360" cy="699" r="4"/><circle cx="378" cy="699" r="4"/><circle cx="1046" cy="689" r="5"/><circle cx="1062" cy="692" r="4"/>
+                </g>
+                <g fill="#fff8ec" opacity=".85">
+                  <circle cx="30" cy="512" r="3"/><circle cx="307" cy="503" r="2"/><circle cx="402" cy="581" r="3"/><circle cx="626" cy="487" r="2"/><circle cx="876" cy="572" r="3"/><circle cx="1085" cy="498" r="2"/><circle cx="1402" cy="535" r="3"/>
+                </g>
+                <path d="M962 690q-23 4-37 15m45-4q-28 5-45 19" fill="none" stroke="#d4e5dd" stroke-width="3" stroke-linecap="round"/>
+                <g transform="translate(1134 713)">
+                  <ellipse cx="0" cy="0" rx="15" ry="5" fill="#9dbcb1" opacity=".4"/>
+                  <circle cx="0" cy="-25" r="11" fill="#fffaf0"/><circle cx="0" cy="-8" r="16" fill="#fffaf0"/>
+                  <path d="M-9-39h18l-2 6H-7Z" fill="#4a6557"/><path d="M-4-45h8v8h-8Z" fill="#4a6557"/>
+                  <circle cx="-4" cy="-27" r="1.5" fill="#374d45"/><circle cx="4" cy="-27" r="1.5" fill="#374d45"/>
+                  <path d="m0-24 10 3-10 2" fill="#e2a65c"/>
+                  <path d="M-11-14 10-9" stroke="#c34e4d" stroke-width="5"/>
+                </g>
+              </g>
+
+              <!-- A separate group lets the train travel across the foreground. -->
+              <g id="droid-express" class="droid-express" aria-hidden="true" transform="translate(85 0)">
+                <g filter="url(#shadow)">
+                  <path d="M30 680h193v34H30Z" fill="#6b4940" stroke="#f1d8ae" stroke-width="4"/>
+                  <path d="M45 649h112v39H45Z" fill="#bd544a" stroke="#f5e0b9" stroke-width="4"/>
+                  <path d="M151 661h41v27h-41Z" fill="#bd544a" stroke="#f5e0b9" stroke-width="4"/>
+                  <path d="M63 632h79v18H63Z" fill="#f3e3bf" stroke="#a55447" stroke-width="4"/>
+                  <path d="M39 686 24 697v13h211v-14l-14-11" fill="#577565" stroke="#354e49" stroke-width="4"/>
+                  <path d="M60 657h30v22H60Zm44 0h30v22h-30Z" fill="url(#warm-window)" stroke="#f8e6be" stroke-width="3"/>
+                  <path d="M99 636v-29h18v29" fill="#7e5140" stroke="#f5dcb6" stroke-width="3"/>
+                  <path d="M96 607h24" stroke="#f9f1d9" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M19 690q-18 1-16 18h23" fill="#cb6252" stroke="#faf0ce" stroke-width="3"/>
+                  <circle cx="58" cy="717" r="12" fill="#44544d" stroke="#f3d2a0" stroke-width="5"/>
+                  <circle cx="170" cy="717" r="12" fill="#44544d" stroke="#f3d2a0" stroke-width="5"/>
+                  <circle cx="211" cy="717" r="12" fill="#44544d" stroke="#f3d2a0" stroke-width="5"/>
+                  <path d="M248 687h104v26H248Z" fill="#d9a575" stroke="#f8e7c4" stroke-width="4"/>
+                  <path d="M243 672h113v20H243Z" fill="#e5b98b" stroke="#f5d9aa" stroke-width="4"/>
+                  <path d="M259 656h81v18h-81Z" fill="#557561" stroke="#f1deae" stroke-width="4"/>
+                  <path d="M259 654q39-15 81 0" fill="none" stroke="#fff8ed" stroke-width="9" stroke-linecap="round"/>
+                  <circle cx="273" cy="716" r="10" fill="#44544d" stroke="#f3d2a0" stroke-width="4"/>
+                  <circle cx="332" cy="716" r="10" fill="#44544d" stroke="#f3d2a0" stroke-width="4"/>
+                  <path d="M222 695h24" stroke="#354e49" stroke-width="7"/>
+                  <text x="299" y="687" text-anchor="middle" fill="#714c3a" font-family="Georgia,serif" font-size="10" font-weight="bold" letter-spacing="1">DROID EXPRESS</text>
+                  <circle cx="299" cy="663" r="5" fill="#edc784"/>
+                  <path d="M116 604q-8-12-2-22m7 20q10-13 5-27" fill="none" stroke="#faf3dc" stroke-width="5" opacity=".7" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <g aria-hidden="true" class="scene-border">
+                <path d="M0 6Q720 0 1440 6M0 793q720 9 1440 0" fill="none" stroke="#fff6e7" stroke-opacity=".48" stroke-width="4"/>
+                <path d="M8 0Q0 400 8 800M1432 0q8 400 0 800" fill="none" stroke="#fff6e7" stroke-opacity=".35" stroke-width="4"/>
+              </g>
+            </svg>
+
+            <div class="scene-corner scene-corner--top" aria-hidden="true"><span>✦</span> NORTH POLE DISTRICT <span>✦</span></div>
+            <div class="scene-corner scene-corner--bottom" aria-hidden="true">EST. IN A LITTLE BIT OF MAGIC <span>·</span> GUILDMAS</div>
+
+            <aside class="lore-tooltip" id="lore-tooltip" role="dialog" aria-labelledby="lore-title" aria-describedby="lore-text" hidden>
+              <button class="lore-close" id="lore-close" type="button" aria-label="Close story">×</button>
+              <span class="lore-eyebrow">A LITTLE VILLAGE STORY <span aria-hidden="true">✦</span></span>
+              <h3 id="lore-title"></h3>
+              <p id="lore-text"></p>
+            </aside>
+          </div>
+
+          <div class="scene-caption">
+            <p><span class="caption-sparkle" aria-hidden="true">✳</span> <strong>Take a closer look.</strong> Select a building to discover its story.</p>
+            <span class="scene-count">FIVE LITTLE PLACES TO FIND <span aria-hidden="true">↗</span></span>
+          </div>
+          <p class="sr-only" id="village-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="about" id="about" aria-labelledby="about-heading">
+          <span class="about-ornament" aria-hidden="true">✧</span>
+          <div>
+            <span class="section-kicker">A NOTE FROM THE VILLAGE</span>
+            <h2 id="about-heading">The best things are made together.</h2>
+          </div>
+          <p>This tiny town is a celebration of making, sharing, and all the unexpected magic along the way. Stay a while. There’s always room by the fire.</p>
+          <span class="about-ornament" aria-hidden="true">✧</span>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span><span aria-hidden="true">✦</span> GUILDMAS TOWN SQUARE</span>
+        <span>MADE WITH A LITTLE HOLIDAY MAGIC</span>
+        <a href="#top">BACK TO TOP ↑</a>
+      </footer>
+    </div>
+  </body>
+</html>
